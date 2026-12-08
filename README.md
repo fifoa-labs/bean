@@ -10,8 +10,16 @@ independently versioned images for Linux AMD64 and ARM64.
 
 ## Open your ledger
 
+Version 0.1.0 of both images is publicly available on GHCR. Pull either image
+without signing in:
+
+```bash
+docker pull ghcr.io/fifoa-labs/pybean:0.1.0
+docker pull ghcr.io/fifoa-labs/rustbean:0.1.0
+```
+
 From the directory containing `main.beancount` and its includes, run the
-following after the first release. For a feature-branch build, substitute
+following. For a local development build, substitute
 `bean-local/pybean:dev` or `bean-local/rustbean:dev` for the registry image.
 
 ```bash
@@ -22,7 +30,9 @@ docker run --rm -p 127.0.0.1:5000:5000 \
 
 Open <http://127.0.0.1:5000>. Replace `pybean` with `rustbean` to use
 RustFava. Mount the entire ledger directory so relative includes resolve.
-The filename argument defaults to `/data/main.beancount`.
+The filename argument defaults to `/data/main.beancount`. On macOS, AirPlay
+or another local service can occupy port 5000. If the browser returns a 403,
+try `-p 127.0.0.1:5555:5000` and open <http://127.0.0.1:5555>.
 
 ```bash
 docker run --rm -v "$PWD:/data:ro" ghcr.io/fifoa-labs/pybean:0.1.0 check /data/main.beancount
@@ -132,6 +142,20 @@ Small differences can vary between runs. `results.json` beside the ledger
 records raw seconds, image IDs, platform details and the ledger SHA-256.
 The GitHub Actions **Benchmark** run also provides the ledger and results as
 a downloadable artifact.
+
+### Initial published release
+
+Both 0.1.0 release workflows passed, including platform-specific acceptance
+checks, scanning and signing. Both OCI indexes are publicly readable and
+contain Linux AMD64 and ARM64 images.
+
+| Image | Release index digest |
+| --- | --- |
+| PyBean 0.1.0 | `sha256:700e92990df89b92e9c517062a0886f5ee045abb1bca9ab1cbf2add72b4b8869` |
+| RustBean 0.1.0 | `sha256:5b616e3558570f60487f62082329142a036b7ccbbf062cc41371eab4a6d56682` |
+
+[PyBean release run](https://github.com/fifoa-labs/bean/actions/runs/48116562918) ·
+[RustBean release run](https://github.com/fifoa-labs/bean/actions/runs/48116562927)
 
 ## Release one image
 
