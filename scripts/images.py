@@ -137,7 +137,11 @@ def publish(image, repo, version):
         test(image, child, platform)
         scan(child, platform)
     key = os.environ.get("COSIGN_KEY")
-    run("cosign", "sign", "--yes", *(["--key", key] if key else []), artifact)
+    signing = ["--key", key] if key else []
+    config = os.environ.get("COSIGN_SIGNING_CONFIG")
+    if config:
+        signing.extend(["--signing-config", config])
+    run("cosign", "sign", "--yes", *signing, artifact)
     require_new_tag(ref)
     run("docker", "buildx", "imagetools", "create", "-t", ref, artifact)
     if inspect(ref) != inspect(artifact):
