@@ -1,19 +1,15 @@
 FROM python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS python-base
 
 FROM python-base AS deps
-ARG TARGETARCH
 WORKDIR /build
-COPY images/pybean/debs.sha256 .
-RUN set -eu; for pkg in libmagic-mgc libmagic1t64; do \
-      file="${pkg}_5.46-5_${TARGETARCH}.deb"; \
-      python -c 'from urllib.request import urlretrieve; import sys; urlretrieve("https://deb.debian.org/debian/pool/main/f/file/"+sys.argv[1],sys.argv[1])' "$file"; \
-    done; sha256sum --check --ignore-missing debs.sha256
 COPY images/pybean/requirements.lock .
 RUN python -m venv /opt/bean && /opt/bean/bin/pip install --disable-pip-version-check \
-    --no-cache-dir --only-binary=:all: --require-hashes -r requirements.lock && /opt/bean/bin/pip check
+    --no-cache-dir --only-binary=:all: --require-hashes -r requirements.lock && /opt/bean/bin/pip check \
+    && /opt/bean/bin/pip uninstall -y pip
 
 FROM python-base
-RUN --mount=from=deps,source=/build,target=/build dpkg -i /build/*.deb
+RUN --mount=type=bind,source=runtime,target=/build-runtime python /build-runtime/install-debs.py pybean
+RUN python -m pip uninstall -y pip && rm -rf /usr/local/lib/python3.13/ensurepip
 COPY --from=deps /opt/bean /opt/bean
 ENV PATH="/opt/bean/bin:$PATH" BEAN_IMAGE=pybean HOME=/tmp PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 ADD --checksum=sha256:f52c4d237bcb092cbf02a29373d3e59d95349c2828a91491818ae437ee220f74 https://files.pythonhosted.org/packages/eb/21/ed48e671a5e474c620762a7ea9c6b7f402f847d74dd2b73ceb5d2dec79a3/beancount-3.2.3.tar.gz /usr/share/bean/sources/beancount-3.2.3.tar.gz

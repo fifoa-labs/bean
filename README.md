@@ -148,7 +148,8 @@ accounting engines are reviewed together with their fixture results.
   offline WASM component. Match the native CLI to the bundled engine.
   Update both pinned OCI indexes and corresponding source archives.
 * Check that new base indexes include both target platforms. Keep the
-  Debian libmagic package checksums aligned with the Python base suite.
+  Debian runtime patch and libmagic checksums in `runtime/debian-packages.lock`
+  aligned with the Python base suite. Both images omit pip from the runtime.
   Run `make verify` and review both architectures before tagging.
 
 ## Troubleshooting

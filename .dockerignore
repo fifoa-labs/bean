@@ -4,6 +4,5 @@
 !images/
 !images/pybean/
 !images/pybean/requirements.lock
-!images/pybean/debs.sha256
 !LICENSE
 !THIRD_PARTY.md

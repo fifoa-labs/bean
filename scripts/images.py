@@ -44,9 +44,16 @@ def test(image, ref, platform):
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if bad.returncode != 1 or "Balance failed" not in bad.stdout:
         raise ValueError(f"Invalid balance did not produce the expected error: {bad.stdout}")
-    result = run(*cmd, "query", ledger, "SELECT sum(number) WHERE account = 'Assets:Cash'", output=True)
-    if not re.search(r"(?m)^\s*762(?:\.0+)?\s*$", result):
-        raise ValueError(f"Unexpected cash balance: {result}")
+    queries = [
+        ("sum(number)", "Assets:Cash", r"762(?:\.0+)?"),
+        ("sum(cost(position))", "Assets:Investments", r"200(?:\.0+)? USD"),
+        ("convert(sum(position), 'USD', 2025-01-07)", "Assets:Investments", r"210(?:\.0+)? USD"),
+    ]
+    for expression, account, expected in queries:
+        query = f"SELECT {expression} WHERE account = '{account}'"
+        result = run(*cmd, "query", ledger, query, output=True)
+        if not re.search(rf"(?m)^\s*{expected}\s*$", result):
+            raise ValueError(f"Unexpected result for {query}: {result}")
     run(*cmd, "python", "-c", "import os; assert os.geteuid() != 0")
     if image == "pybean":
         run(*cmd, "python", "-c", "import beangulp, beanprice, magic; assert magic.from_buffer(b'hello')")
