@@ -3,7 +3,7 @@ import ast
 from pathlib import Path
 import re
 
-for directory in ("runtime", "scripts"):
+for directory in ("runtime", "scripts", "benchmarks"):
     for path in Path(directory).glob("*.py"):
         ast.parse(path.read_text(), str(path))
 

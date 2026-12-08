@@ -92,6 +92,47 @@ rehearse a multi-platform release in a disposable registry, including signature
 verification and a second push that must refuse the existing version. `make build-all`
 exports an OCI archive under `dist/`. Omitting `IMAGE` selects both images.
 
+## Benchmark PyBean and RustBean
+
+From the repository root, run:
+
+```bash
+make build
+make benchmark                               # 50,000 transactions, 5 measured rounds
+make benchmark TRANSACTIONS=100000 RUNS=5     # larger comparison
+make benchmark-ledger TRANSACTIONS=100000     # generate just the file
+```
+
+The generator writes a single `main.beancount` and expected totals in a new
+`dist/benchmarks/` subdirectory and prints the path. The same transaction
+count produces the same file. It covers two years of synthetic USD income,
+expenses, split postings, and a final balance assertion. It uses no personal
+data. To browse it, bind that output directory to `/data:ro` with either image.
+
+Both images run sequentially on the same machine using the same read-only
+ledger. The benchmark discards one warm-up round and alternates engine order.
+Each sample uses a new container with no published port. Timers run inside
+the container, and each CLI or server process starts with a fresh home and
+cache directory. The host filesystem cache can stay warm. The four medians
+measure:
+
+| Measurement | Work included |
+| --- | --- |
+| Validation | Start the CLI, load the file, check the ledger and exit |
+| BQL query | Start the CLI, load the file and aggregate the cash postings |
+| First income statement | Start the web server and receive the first complete income statement API response |
+| Warm income statement | Fetch the same full JSON report five more times from that running server; take the median per round |
+
+Every round checks the BQL cash balance and the API's income and expense
+totals against the generator. The final table gives the faster engine and
+the ratio of the two medians per workload. Container creation, image builds,
+browser rendering and network latency outside the container are excluded.
+Use native images and leave other heavy workloads idle for comparable timings.
+Small differences can vary between runs. `results.json` beside the ledger
+records raw seconds, image IDs, platform details and the ledger SHA-256.
+The GitHub Actions **Benchmark** run also provides the ledger and results as
+a downloadable artifact.
+
 ## Release one image
 
 1. Review changes to upstream software, locks, sources, and the affected

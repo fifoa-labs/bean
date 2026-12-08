@@ -3,6 +3,9 @@ SHELL := /bin/bash
 IMAGE ?= pybean rustbean
 REGISTRY ?= ghcr.io/fifoa-labs
 export IMAGE PLATFORM REGISTRY
+TRANSACTIONS ?= 50000
+RUNS ?= 5
+export TRANSACTIONS RUNS
 
 .PHONY: help install lint pre-push build build-all test smoke scan verify push inspect versions login check-updates clean
 help: ## Show local workflows
@@ -39,3 +42,10 @@ check-updates: ## Compare installed upstream pins against available releases
 
 clean: ## Remove locally exported OCI archives
 	@rm -f dist/pybean.tar dist/rustbean.tar
+
+.PHONY: benchmark benchmark-ledger
+benchmark: ## Compare both local images on the same generated ledger
+	@python3 benchmarks/run.py --transactions "$$TRANSACTIONS" --runs "$$RUNS"
+
+benchmark-ledger: ## Generate a synthetic ledger without running Docker
+	@python3 benchmarks/run.py --transactions "$$TRANSACTIONS" --generate-only
