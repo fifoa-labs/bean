@@ -124,11 +124,10 @@ Verify a workflow-signed release before deploying its digest:
 cosign verify \
   --certificate-identity 'https://github.com/fifoa-labs/bean/.github/workflows/release.yml@refs/tags/pybean-v0.1.0' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  ghcr.io/fifoa-labs/pybean@sha256:<digest>
+  "ghcr.io/fifoa-labs/pybean@${DIGEST:?set DIGEST to the published sha256 digest}"
 ```
 
-Replace the digest placeholder with the published digest (including the
-`sha256:` prefix once). For locally signed releases, verify against the
+Set `DIGEST` to the published digest, including its `sha256:` prefix. For locally signed releases, verify against the
 local signer's identity or public key. Buildx attaches a per-platform SBOM
 and build provenance to the index. Look them up with
 `docker buildx imagetools inspect`.

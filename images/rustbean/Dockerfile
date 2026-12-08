@@ -12,7 +12,7 @@ LABEL org.opencontainers.image.source="https://github.com/fifoa-labs/bean" \
 COPY LICENSE THIRD_PARTY.md /usr/share/bean/
 RUN chmod 0644 /usr/share/bean/sources/*
 COPY --chmod=0755 runtime/bean /usr/local/bin/bean
-COPY runtime/health.py /usr/local/lib/bean/health.py
+COPY runtime/health.py runtime/serve.py /usr/local/lib/bean/
 WORKDIR /data
 USER 65532:65532
 EXPOSE 5000

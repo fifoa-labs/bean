@@ -73,8 +73,9 @@ def smoke(common, ref):
             "from urllib.request import urlopen; "
             "assert b'Bean Acceptance Ledger' in urlopen('http://127.0.0.1:5000/',timeout=8).read()")
         run("docker", "stop", "-t", "15", cid, output=True)
-        if run("docker", "inspect", "-f", "{{.State.ExitCode}}", cid, output=True) == "137":
-            raise RuntimeError("Server required SIGKILL during shutdown")
+        exit_code = run("docker", "inspect", "-f", "{{.State.ExitCode}}", cid, output=True)
+        if exit_code != "0":
+            raise RuntimeError(f"Server stopped with exit code {exit_code}")
     except BaseException:
         subprocess.run(["docker", "logs", "--tail", "60", cid])
         raise

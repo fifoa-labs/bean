@@ -16,7 +16,8 @@ case "${1:-}" in
     shift
     if [ "$BEAN_IMAGE" = rustbean ]; then exec rledger "$command" "$@"; fi
     exec "bean-$command" "$@" ;;
-  fava|rustfava|rledger|bean-*|python|python3) exec "$@" ;;
+  "$server") shift; exec python /usr/local/lib/bean/serve.py "$@" ;;
+  rledger|bean-*|python|python3) exec "$@" ;;
   serve) shift ;;
 esac
 
@@ -26,4 +27,4 @@ case "${BEAN_READ_ONLY:-1}" in
   0) ;;
   *) echo 'BEAN_READ_ONLY accepts 1 or 0' >&2; exit 2 ;;
 esac
-exec "$server" --host 0.0.0.0 --port 5000 "$@"
+exec python /usr/local/lib/bean/serve.py --host 0.0.0.0 --port 5000 "$@"
