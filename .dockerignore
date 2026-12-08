@@ -1,0 +1,9 @@
+**
+!runtime/bean
+!runtime/health.py
+!runtime/serve.py
+!runtime/install-debs.py
+!runtime/debian-packages.lock
+!images/pybean/requirements.lock
+!LICENSE
+!THIRD_PARTY.md

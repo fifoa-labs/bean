@@ -1,0 +1,19 @@
+services:
+  bean:
+    image: ${BEAN_IMAGE:-ghcr.io/fifoa-labs/pybean}:${BEAN_VERSION:-0.1.0}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - type: bind
+        source: ${LEDGER_DIR:-./ledger}
+        target: /data
+        read_only: true
+        bind:
+          create_host_path: false
+    command: ["/data/main.beancount"]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
