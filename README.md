@@ -87,7 +87,9 @@ exercises those already built images. `make verify` rebuilds, tests, then
 scans. The fixture covers includes, currencies, a priced holding, a lot cost,
 an expected cash balance, and a deliberately failing assertion. Each image
 also serves the ledger over HTTP with networking disabled except for
-loopback. CI runs this on native AMD64 and ARM64 runners. `make build-all`
+loopback. CI runs this on native AMD64 and ARM64 runners. Packaging changes also
+rehearse a multi-platform release in a disposable registry, including signature
+verification and a second push that must refuse the existing version. `make build-all`
 exports an OCI archive under `dist/`. Omitting `IMAGE` selects both images.
 
 ## Release one image
@@ -149,7 +151,9 @@ accounting engines are reviewed together with their fixture results.
   Update both pinned OCI indexes and corresponding source archives.
 * Check that new base indexes include both target platforms. Keep the
   Debian runtime patch and libmagic checksums in `runtime/debian-packages.lock`
-  aligned with the Python base suite. Both images omit pip from the runtime.
+  aligned with the Python base suite. Every patch also has an archived
+  Debian download, verified with the same SHA-256. Already newer base
+  packages are preserved. Both images omit pip from the runtime.
   Run `make verify` and review both architectures before tagging.
 
 ## Troubleshooting
