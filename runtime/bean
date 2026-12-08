@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+case "$BEAN_IMAGE" in
+  pybean) server=fava ;;
+  rustbean) server=rustfava ;;
+  *) echo "Unknown image: $BEAN_IMAGE" >&2; exit 2 ;;
+esac
+
+case "${1:-}" in
+  -h|--help)
+    echo 'bean [serve] FILE [FILE...] | check FILE | query FILE BQL'
+    echo 'Native commands may also be invoked directly.'
+    exit 0 ;;
+  check|query)
+    command=$1
+    shift
+    if [ "$BEAN_IMAGE" = rustbean ]; then exec rledger "$command" "$@"; fi
+    exec "bean-$command" "$@" ;;
+  fava|rustfava|rledger|bean-*|python|python3) exec "$@" ;;
+  serve) shift ;;
+esac
+
+if [ "$#" -eq 0 ]; then set -- /data/main.beancount; fi
+case "${BEAN_READ_ONLY:-1}" in
+  1) set -- --read-only "$@" ;;
+  0) ;;
+  *) echo 'BEAN_READ_ONLY accepts 1 or 0' >&2; exit 2 ;;
+esac
+exec "$server" --host 0.0.0.0 --port 5000 "$@"

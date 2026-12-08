@@ -1,0 +1,31 @@
+name: Release one image
+on:
+  push:
+    tags: ['pybean-v*', 'rustbean-v*']
+permissions: {}
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    concurrency:
+      group: publish-${{ startsWith(github.ref_name, 'pybean-') && 'pybean' || 'rustbean' }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check release selector
+        run: |
+          image="${GITHUB_REF_NAME%%-v*}"
+          test "$GITHUB_REF_NAME" = "$image-v$(cat "images/$image/VERSION")"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Authenticate to GHCR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - run: make push
